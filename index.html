@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Universal YouTube Presentation Player</title>
+<!-- Universal YouTube Presentation Player v1.0 -->
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%}
+body{font:18px system-ui,sans-serif;background:#f0f6fc;color:#193551}
+main{max-width:720px;margin:auto;padding:clamp(18px,5vw,60px)}
+h1{font-size:clamp(26px,4vw,42px);margin:0 0 12px}
+p{line-height:1.5}label{display:block;margin:15px 0 8px;font-weight:600}
+input[type=text]{width:100%;padding:14px;border:1px solid #9db4c9;border-radius:10px;font:inherit;background:white;color:#173651}
+button{font:inherit;font-weight:600;padding:12px 20px;margin:12px 8px 0 0;border:0;border-radius:10px;background:#185ac5;color:white;cursor:pointer}
+button.secondary{background:white;color:#185ac5;border:1px solid #9db4c9}
+small{color:#395a75}#message{min-height:1.5em;color:#9b273c}
+body.playback{background:black;overflow:hidden}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<main id="home">
+<h1>Universal YouTube Player</h1>
+<p>Play a YouTube video or livestream on your screen or virtual world presentation board.</p>
+<form id="form">
+<label for="video">YouTube link or video ID</label>
+<input id="video" type="text" placeholder="Paste a YouTube link" required autocomplete="off">
+<label><input id="mute" type="checkbox" checked> Start muted to prevent echo</label>
+<small>Viewers can unmute using the YouTube player controls.</small>
+<div><button type="submit">Play</button><button class="secondary" id="copy" type="button">Copy presentation link</button></div>
+</form>
+<p id="message" role="status"></p>
+<div id="result" hidden><label for="link">Presentation board URL</label><input id="link" type="text" readonly></div>
+</main>
+<script>
+(function(){
+'use strict';
+var valid = /^[A-Za-z0-9_-]{11}$/;
+function videoID(value){
+    value=value.trim();
+    if(valid.test(value))return value;
+    var u;
+    try{u=new URL(value);}catch(e){try{u=new URL('https://'+value);}catch(e2){return '';}}
+    if(!/^https?:$/.test(u.protocol)||u.username||u.password)return '';
+    var host=u.hostname.toLowerCase(), path=u.pathname.split('/').filter(Boolean), id='';
+    if(host==='youtu.be')id=path[0]||'';
+    else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com'].indexOf(host)>=0){
+        if(path[0]==='watch')id=u.searchParams.get('v')||'';
+        else if(['embed','live','shorts','v'].indexOf(path[0])>=0)id=path[1]||'';
+    }
+    return valid.test(id)?id:'';
+}
+var q=new URLSearchParams(location.search), id=q.get('v');
+if(id&&valid.test(id)){
+    var player=document.createElement('iframe');
+    player.title='YouTube video player';
+    player.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    player.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+    player.setAttribute('allowfullscreen','');
+    var src=new URL('https://www.youtube.com/embed/'+id);
+    src.searchParams.set('autoplay','1');
+    src.searchParams.set('playsinline','1');
+    src.searchParams.set('mute',q.get('mute')==='0'?'0':'1');
+    player.src=src.href;
+    document.body.className='playback';
+    document.getElementById('home').remove();
+    document.body.appendChild(player);
+    return;
+}
+var msg=document.getElementById('message');
+if(id)msg.textContent='Invalid video ID. Enter a new YouTube link.';
+function boardLink(){
+    var chosen=videoID(document.getElementById('video').value);
+    if(!chosen){msg.textContent='Enter a video or livestream link with a valid video ID.';return '';}
+    var u=new URL(location.pathname,location.origin);
+    u.searchParams.set('v',chosen);
+    u.searchParams.set('mute',document.getElementById('mute').checked?'1':'0');
+    msg.textContent='';
+    return u.href;
+}
+document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=boardLink();if(u)location.assign(u);
+});
+document.getElementById('copy').addEventListener('click',function(){
+    var u=boardLink();if(!u)return;
+    var field=document.getElementById('link');
+    document.getElementById('result').hidden=false;field.value=u;field.focus();field.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(u).then(function(){msg.textContent='Presentation link copied.';},function(){msg.textContent='Copy the selected link manually.';});
+    }else msg.textContent='Copy the selected link manually.';
+});
+})();
+</script>
+</body>
+</html>
