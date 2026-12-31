@@ -12,6 +12,10 @@ Once GitHub Pages is enabled, open https://nelliemuller.github.io/universal-yout
 4. In Second Life or OpenSim, select the board's front face in Edit, open Media settings, and paste the generated presentation link into its home page URL. Set the screen and media dimensions to 16:9 (for example, 1920 x 1080), enable auto-scale, and configure media permissions so only the intended organizers can change the board.
 5. Return to the blank player URL to choose another video.
 
+## Automatic kiosk setup (optional)
+
+For a fresh, upright, unlinked cube, open [kiosk-setup.lsl](kiosk-setup.lsl), copy the script into a new script in the cube's Contents, save it, close Edit, and touch the vertical face you want to display the video on. It sets the board to 8 x 4.5 metres, 1920 x 1080 media, white/full-bright face and media alignment. The owner can interact with the board; adjust media permissions for presenters or audience members if needed. Remove the setup script after it finishes. This is a one-time configuration, not a streaming server. The script has not yet been compiled or tested in a virtual world viewer.
+
 ## Hosting
 
 Enable GitHub Pages in this repository's Settings > Pages. Choose Deploy from a branch, main, and / (root). No server-side code, API key, or video storage is needed. GitHub serves the HTML; YouTube serves the video.
