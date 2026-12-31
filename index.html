@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Universal YouTube Presentation Player</title>
-<!-- Universal YouTube Presentation Player v1.1 -->
+<!-- Universal YouTube Presentation Player v1.2 -->
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%}
 body{font:18px system-ui,sans-serif;background:#f0f6fc;color:#193551}
@@ -30,7 +30,7 @@ iframe{display:block;width:100%;flex:1 1 auto;min-height:0;border:0}
 <form id="form">
 <label for="video">YouTube link or video ID</label>
 <input id="video" type="text" placeholder="Paste a YouTube link" required autocomplete="off">
-<label><input id="mute" type="checkbox" checked> Start muted to prevent echo</label>
+<label><input id="mute" type="checkbox"> Start muted to prevent echo</label>
 <small>Viewers can unmute using the YouTube player controls.</small>
 <div><button type="submit">Play</button><button class="secondary" id="copy" type="button">Copy presentation link</button></div>
 </form>
@@ -65,7 +65,7 @@ if(id&&valid.test(id)){
     var src=new URL('https://www.youtube.com/embed/'+id);
     src.searchParams.set('autoplay','1');
     src.searchParams.set('playsinline','1');
-    src.searchParams.set('mute',q.get('mute')==='0'?'0':'1');
+    src.searchParams.set('mute',q.get('mute')==='1'?'1':'0');
     player.src=src.href;
     document.body.className='playback';
     document.getElementById('home').remove();
